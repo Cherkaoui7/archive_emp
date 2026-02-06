@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArchivePro 3D Geometry Demo (Highcharts)</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #0b1224;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at top, rgba(56, 189, 248, 0.2), transparent 50%) , #0f172a;
+        color: var(--text);
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      header h1 {
+        font-size: 1.35rem;
+        margin: 0;
+      }
+
+      header p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .note {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        box-shadow: 0 20px 36px rgba(2, 6, 23, 0.6);
+      }
+
+      .chart {
+        height: 320px;
+      }
+
+      .controls {
+        display: grid;
+        gap: 12px;
+      }
+
+      .controls label {
+        font-size: 0.85rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .controls input[type="range"] {
+        width: 100%;
+      }
+
+      .value {
+        font-weight: 600;
+        color: var(--text);
+        margin-left: 8px;
+        min-width: 36px;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div>
+          <h1>ArchivePro 3D Geometry Demo (Highcharts)</h1>
+          <p>Standalone file with real 3D geometry for bar and pie charts.</p>
+        </div>
+        <div class="note">
+          Highcharts is free for non-commercial use. For commercial use, verify licensing before shipping.
+        </div>
+      </header>
+
+      <section class="grid">
+        <div class="card">
+          <div id="barChart" class="chart"></div>
+        </div>
+        <div class="card">
+          <div id="pieChart" class="chart"></div>
+        </div>
+        <div class="card controls">
+          <label>
+            Alpha (tilt)
+            <span class="value" id="alphaValue">20</span>
+          </label>
+          <input type="range" id="alpha" min="0" max="45" value="20" />
+          <label>
+            Beta (rotation)
+            <span class="value" id="betaValue">20</span>
+          </label>
+          <input type="range" id="beta" min="-45" max="45" value="20" />
+          <label>
+            Depth
+            <span class="value" id="depthValue">60</span>
+          </label>
+          <input type="range" id="depth" min="20" max="120" value="60" />
+        </div>
+      </section>
+    </div>
+
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/highcharts-3d.js"></script>
+    <script>
+      const barChart = Highcharts.chart("barChart", {
+        chart: {
+          type: "column",
+          backgroundColor: "transparent",
+          options3d: {
+            enabled: true,
+            alpha: 20,
+            beta: 20,
+            depth: 60,
+            viewDistance: 35
+          }
+        },
+        title: { text: "Employees by Service", style: { color: "#e2e8f0" } },
+        xAxis: {
+          categories: ["IT", "HR", "Finance", "Sales", "Marketing", "Ops"],
+          labels: { style: { color: "#94a3b8" } }
+        },
+        yAxis: {
+          title: { text: null },
+          labels: { style: { color: "#94a3b8" } },
+          gridLineColor: "rgba(148, 163, 184, 0.15)"
+        },
+        legend: { enabled: false },
+        plotOptions: {
+          column: {
+            depth: 30
+          }
+        },
+        series: [{
+          name: "Employees",
+          data: [24, 16, 18, 30, 12, 22],
+          colorByPoint: true,
+          colors: ["#38bdf8", "#818cf8", "#22c55e", "#f59e0b", "#f472b6", "#f87171"]
+        }],
+        credits: { enabled: false }
+      });
+
+      const pieChart = Highcharts.chart("pieChart", {
+        chart: {
+          type: "pie",
+          backgroundColor: "transparent",
+          options3d: {
+            enabled: true,
+            alpha: 20,
+            beta: 20
+          }
+        },
+        title: { text: "Contract Types", style: { color: "#e2e8f0" } },
+        plotOptions: {
+          pie: {
+            innerSize: 40,
+            depth: 45,
+            dataLabels: {
+              style: { color: "#e2e8f0" }
+            }
+          }
+        },
+        series: [{
+          name: "Contracts",
+          data: [
+            ["CDI", 38],
+            ["CDD", 22],
+            ["Freelance", 10],
+            ["Stage", 18],
+            ["Intérim", 12]
+          ]
+        }],
+        credits: { enabled: false }
+      });
+
+      const alphaInput = document.getElementById("alpha");
+      const betaInput = document.getElementById("beta");
+      const depthInput = document.getElementById("depth");
+      const alphaValue = document.getElementById("alphaValue");
+      const betaValue = document.getElementById("betaValue");
+      const depthValue = document.getElementById("depthValue");
+
+      function update3d() {
+        const alpha = parseInt(alphaInput.value, 10);
+        const beta = parseInt(betaInput.value, 10);
+        const depth = parseInt(depthInput.value, 10);
+        alphaValue.textContent = alpha;
+        betaValue.textContent = beta;
+        depthValue.textContent = depth;
+
+        barChart.update({
+          chart: { options3d: { alpha, beta, depth } }
+        }, false);
+
+        pieChart.update({
+          chart: { options3d: { alpha, beta } },
+          plotOptions: { pie: { depth: Math.max(20, Math.round(depth * 0.75)) } }
+        }, false);
+
+        barChart.redraw();
+        pieChart.redraw();
+      }
+
+      alphaInput.addEventListener("input", update3d);
+      betaInput.addEventListener("input", update3d);
+      depthInput.addEventListener("input", update3d);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArchivePro 3D Style Demo (Chart.js)</title>
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --primary: #6366f1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at top, #eef2ff, #f6f7fb 45%, #eef2f7);
+        color: var(--text);
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      header h1 {
+        font-size: 1.4rem;
+        margin: 0;
+      }
+
+      header p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .controls {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .controls button {
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #0f172a;
+        padding: 10px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .controls button.active {
+        background: var(--primary);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 10px 18px rgba(99, 102, 241, 0.3);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+        perspective: 1400px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        box-shadow: 0 18px 28px rgba(15, 23, 42, 0.12);
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: -20% -10% auto -10%;
+        height: 55%;
+        background: radial-gradient(ellipse at top, rgba(99, 102, 241, 0.2), transparent 60%);
+        transform: translateZ(25px);
+        pointer-events: none;
+      }
+
+      .card:hover {
+        transform: translateY(-10px) rotateX(5deg) rotateY(-5deg);
+        box-shadow: 0 26px 38px rgba(15, 23, 42, 0.2);
+      }
+
+      .card h3 {
+        font-size: 1rem;
+        margin: 0 0 12px;
+      }
+
+      .chart-box {
+        height: 260px;
+        transform: translateZ(20px);
+      }
+
+      .chart-box canvas {
+        filter: drop-shadow(0 18px 18px rgba(15, 23, 42, 0.25));
+        animation: floaty 6s ease-in-out infinite;
+      }
+
+      .strength-strong .card {
+        transform: translateY(-4px) rotateX(3deg) rotateY(-3deg);
+        box-shadow: 0 30px 50px rgba(15, 23, 42, 0.25);
+      }
+
+      .strength-strong .card:hover {
+        transform: translateY(-16px) rotateX(7deg) rotateY(-7deg);
+        box-shadow: 0 40px 60px rgba(15, 23, 42, 0.3);
+      }
+
+      .strength-strong .chart-box canvas {
+        filter: drop-shadow(0 26px 26px rgba(15, 23, 42, 0.35));
+      }
+
+      @keyframes floaty {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card, .chart-box canvas {
+          transition: none;
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page strength-subtle" id="page">
+      <header>
+        <div>
+          <h1>ArchivePro 3D Style Demo (Chart.js)</h1>
+          <p>Toggle between subtle and strong depth styling. No app code touched.</p>
+        </div>
+        <div class="controls">
+          <button id="subtleBtn" class="active">Subtle</button>
+          <button id="strongBtn">Strong</button>
+        </div>
+      </header>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Employees by Service</h3>
+          <div class="chart-box">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Contract Types</h3>
+          <div class="chart-box">
+            <canvas id="pieChart"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+      const chartDepthPlugin = {
+        id: "chartDepth",
+        beforeDatasetDraw(chart, args, pluginOptions) {
+          const { ctx } = chart;
+          ctx.save();
+          ctx.shadowColor = pluginOptions.shadowColor;
+          ctx.shadowBlur = pluginOptions.shadowBlur;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = pluginOptions.shadowOffsetY;
+        },
+        afterDatasetDraw(chart) {
+          chart.ctx.restore();
+        }
+      };
+
+      const baseOptions = (preset) => ({
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {
+          duration: preset === "strong" ? 1600 : 1200,
+          easing: "easeOutQuart"
+        },
+        plugins: {
+          legend: {
+            labels: { color: "#0f172a" }
+          },
+          chartDepth: preset === "strong"
+            ? { shadowColor: "rgba(15, 23, 42, 0.35)", shadowBlur: 28, shadowOffsetY: 14 }
+            : { shadowColor: "rgba(15, 23, 42, 0.22)", shadowBlur: 18, shadowOffsetY: 10 }
+        },
+        scales: {
+          x: { ticks: { color: "#475569" }, grid: { color: "#e2e8f0" } },
+          y: { ticks: { color: "#475569" }, grid: { color: "#e2e8f0" } }
+        }
+      });
+
+      const barCtx = document.getElementById("barChart");
+      const pieCtx = document.getElementById("pieChart");
+      let barChart;
+      let pieChart;
+      let currentPreset = "subtle";
+
+      function buildCharts(preset) {
+        if (barChart) barChart.destroy();
+        if (pieChart) pieChart.destroy();
+
+        barChart = new Chart(barCtx, {
+          type: "bar",
+          data: {
+            labels: ["IT", "HR", "Finance", "Sales", "Marketing", "Ops"],
+            datasets: [{
+              data: [24, 16, 18, 30, 12, 22],
+              backgroundColor: "#6366f1",
+              borderRadius: 12,
+              borderSkipped: false
+            }]
+          },
+          options: baseOptions(preset),
+          plugins: [chartDepthPlugin]
+        });
+
+        pieChart = new Chart(pieCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["CDI", "CDD", "Freelance", "Stage", "Intérim"],
+            datasets: [{
+              data: [38, 22, 10, 18, 12],
+              backgroundColor: ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"],
+              borderWidth: 2,
+              borderColor: "rgba(255, 255, 255, 0.9)",
+              hoverOffset: 10
+            }]
+          },
+          options: {
+            ...baseOptions(preset),
+            cutout: "58%"
+          },
+          plugins: [chartDepthPlugin]
+        });
+      }
+
+      const subtleBtn = document.getElementById("subtleBtn");
+      const strongBtn = document.getElementById("strongBtn");
+      const page = document.getElementById("page");
+
+      subtleBtn.addEventListener("click", () => {
+        currentPreset = "subtle";
+        page.classList.remove("strength-strong");
+        subtleBtn.classList.add("active");
+        strongBtn.classList.remove("active");
+        buildCharts("subtle");
+      });
+
+      strongBtn.addEventListener("click", () => {
+        currentPreset = "strong";
+        page.classList.add("strength-strong");
+        strongBtn.classList.add("active");
+        subtleBtn.classList.remove("active");
+        buildCharts("strong");
+      });
+
+      buildCharts(currentPreset);
+    </script>
+  </body>
+</html>
