@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme } from '../contexts/ThemeContext';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -38,7 +37,7 @@ const Login = () => {
               id="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin"
+              placeholder="....."
               required
             />
           </div>
@@ -50,7 +49,7 @@ const Login = () => {
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="admin123"
+              placeholder="......"
               required
             />
           </div>
@@ -60,9 +59,7 @@ const Login = () => {
           </button>
         </form>
         
-        <div className="login-demo">
-          <p>Compte de démonstration: <strong>admin</strong> / <strong>admin123</strong></p>
-        </div>
+        
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useEmployees, CONTRACT_TYPES, DIPLOMA_TYPES, FAMILY_SITUATIONS, MOROCCAN_CITIES } from '../contexts/EmployeesContext';
+import { useEmployees, CONTRACT_TYPES, FAMILY_SITUATIONS, MOROCCAN_CITIES } from '../contexts/EmployeesContext';
 import { useToast } from '../components/Toast';
-import { validateCIN, validateEmail, validatePhoneMAR, formatCurrency } from '../utils/formatters';
+import { validateCIN, validateEmail, validatePhoneMAR } from '../utils/formatters';
 
 const AddEmployee = () => {
   const navigate = useNavigate();

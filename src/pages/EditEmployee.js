@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useEmployees, CONTRACT_TYPES, DIPLOMA_TYPES, FAMILY_SITUATIONS, MOROCCAN_CITIES } from '../contexts/EmployeesContext';
+import { useEmployees, CONTRACT_TYPES, FAMILY_SITUATIONS, MOROCCAN_CITIES } from '../contexts/EmployeesContext';
 import { useToast } from '../components/Toast';
 
 const EditEmployee = () => {

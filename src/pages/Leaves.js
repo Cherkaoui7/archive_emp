@@ -1,12 +1,10 @@
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useLeave, useLeaveBalance } from '../contexts/LeaveContext';
+import { useLeave } from '../contexts/LeaveContext';
 import { useEmployees } from '../contexts/EmployeesContext';
 import { useToast } from '../components/Toast';
 
 const Leaves = () => {
-  const navigate = useNavigate();
-  const { leaves, leaveTypes, addLeave, approveLeave, rejectLeave, deleteLeave, stats } = useLeave();
+  const { leaves, leaveTypes, addLeave, approveLeave, rejectLeave, stats } = useLeave();
   const { employees } = useEmployees();
   const { success, error } = useToast();
   

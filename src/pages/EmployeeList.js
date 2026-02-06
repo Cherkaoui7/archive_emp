@@ -7,7 +7,7 @@ import { exportToExcel } from '../utils/excelUtils';
 const EmployeeList = () => {
   const { employees, deleteEmployee, deleteEmployees, bulkUpdateStatus, bulkUpdateService } = useEmployees();
   const navigate = useNavigate();
-  const { success, error } = useToast();
+  const { success } = useToast();
   
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({

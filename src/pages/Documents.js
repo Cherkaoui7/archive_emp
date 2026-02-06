@@ -1,10 +1,10 @@
 import { useState, useMemo } from 'react';
-import { useDocuments, DOCUMENT_TYPES } from '../contexts/DocumentContext';
+import { useDocuments } from '../contexts/DocumentContext';
 import { useEmployees } from '../contexts/EmployeesContext';
 import { useToast } from '../components/Toast';
 
 const Documents = () => {
-  const { documents, documentTypes, addDocument, deleteDocument, getEmployeeDocuments, stats } = useDocuments();
+  const { documents, documentTypes, addDocument, deleteDocument, stats } = useDocuments();
   const { employees } = useEmployees();
   const { success, error } = useToast();
   
@@ -49,11 +49,6 @@ const Documents = () => {
 
   const getTypeInfo = (typeId) => {
     return documentTypes.find(t => t.id === typeId) || { label: typeId, icon: '📄' };
-  };
-
-  const getTypeLabel = (typeId) => {
-    const type = documentTypes.find(t => t.id === typeId);
-    return type ? type.label : typeId;
   };
 
   const truncateText = (text, maxLength = 25) => {

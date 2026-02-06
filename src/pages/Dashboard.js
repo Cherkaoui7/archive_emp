@@ -24,33 +24,11 @@ const Dashboard = () => {
   const gridColor = isDark ? '#374151' : '#e5e7eb';
   const cardBg = isDark ? 'rgba(15, 23, 42, 0.85)' : 'transparent';
 
-  const serviceLabels = {
-    'Informatique': 'Informatique',
-    'Ressources Humaines': 'RH',
-    'Finance': 'Finance',
-    'Marketing': 'Marketing',
-    'Commercial': 'Commercial',
-    'Production': 'Production',
-    'Administration': 'Administration'
-  };
-
-  const statutLabels = {
-    'Actif': 'En activité',
-    'En congès': 'En congé',
-    'Retraité': 'Retraité',
-    'Détaché': 'Détaché',
-    'Maladie': 'Maladie',
-    'Formation': 'Formation'
-  };
-
-  const contractLabels = {
-    'CDI': 'CDI',
-    'CDD': 'CDD',
-    'Intérim': 'Intérim',
-    'Stage': 'Stage',
-    'Freelance': 'Freelance',
-    'Contrat saisonnier': 'Saisonnier'
-  };
+  const serviceLabels = useMemo(() => ({
+  admin: "Administration",
+  hr: "RH",
+  finance: "Finance",
+}), []);
 
   const base3dOptions = useMemo(() => ({
     chart: {
@@ -69,6 +47,24 @@ const Dashboard = () => {
       itemStyle: { color: textColor }
     }
   }), [cardBg, textColor]);
+
+  const statutLabels = useMemo(() => ({
+    'Actif': 'En activité',
+    'En congès': 'En congé',
+    'Retraité': 'Retraité',
+    'Détaché': 'Détaché',
+    'Maladie': 'Maladie',
+    'Formation': 'Formation'
+  }), []);
+
+  const contractLabels = useMemo(() => ({
+    'CDI': 'CDI',
+    'CDD': 'CDD',
+    'Intérim': 'Intérim',
+    'Stage': 'Stage',
+    'Freelance': 'Freelance',
+    'Contrat saisonnier': 'Saisonnier'
+  }), []);
 
   const statusChartOptions = useMemo(() => ({
     ...base3dOptions,
